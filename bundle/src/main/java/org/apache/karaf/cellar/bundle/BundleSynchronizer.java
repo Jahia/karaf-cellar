@@ -198,7 +198,7 @@ public class BundleSynchronizer extends BundleSupport implements Synchronizer {
                         if (!clusterBundles.containsKey(id) && isAllowed(group, Constants.CATEGORY, bundle.getLocation(), EventType.INBOUND)) {
                             // the bundle is not present on the cluster, so it has to be uninstalled locally
                             try {
-                                LOGGER.debug("CELLAR BUNDLE: uninstalling local bundle {} which is not present in cluster", id);
+                                LOGGER.warn("CELLAR BUNDLE: uninstalling local bundle {} located {}, which is not present in cluster group {} ({} entries read)", id, bundle.getLocation(), groupName, clusterBundles.size());
                                 bundle.uninstall();
                             } catch (Exception e) {
                                 LOGGER.warn("Can't uninstall {}", id, e);
@@ -306,6 +306,7 @@ public class BundleSynchronizer extends BundleSupport implements Synchronizer {
                             }
                         }
                         if (!found) {
+                            LOGGER.warn("CELLAR BUNDLE: removing bundle {} located {} from cluster group {}, because it is not installed on this node", id, state.getLocation(), groupName);
                             clusterBundles.remove(id);
                         }
                     }
