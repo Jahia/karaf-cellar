@@ -193,12 +193,13 @@ public class BundleSynchronizer extends BundleSupport implements Synchronizer {
 
                 // cleanup the local bundles not present on the cluster if the node is not the first one in the cluster group
                 if (CellarUtils.doCleanupResourcesNotPresentInCluster(configurationAdmin) && getSynchronizerMap().containsKey(Constants.BUNDLE_MAP + Configurations.SEPARATOR + groupName)) {
+                    int clusterEntries = clusterBundles.size();
                     for (Bundle bundle : bundleContext.getBundles()) {
                         String id = getId(bundle);
                         if (!clusterBundles.containsKey(id) && isAllowed(group, Constants.CATEGORY, bundle.getLocation(), EventType.INBOUND)) {
                             // the bundle is not present on the cluster, so it has to be uninstalled locally
                             try {
-                                LOGGER.warn("CELLAR BUNDLE: uninstalling local bundle {} located {}, which is not present in cluster group {} ({} entries read)", id, bundle.getLocation(), groupName, clusterBundles.size());
+                                LOGGER.warn("CELLAR BUNDLE: uninstalling local bundle {} located {}, which is not present in cluster group {} ({} entries in the cluster map)", id, bundle.getLocation(), groupName, clusterEntries);
                                 bundle.uninstall();
                             } catch (Exception e) {
                                 LOGGER.warn("Can't uninstall {}", id, e);
@@ -234,7 +235,7 @@ public class BundleSynchronizer extends BundleSupport implements Synchronizer {
             try {
                 Thread.currentThread().setContextClassLoader(getClass().getClassLoader());
                 Bundle[] bundles;
-                BundleContext bundleContext = ((BundleReference) getClass().getClassLoader()).getBundle().getBundleContext();
+                BundleContext bundleContext = getOwnBundleContext();
 
                 bundles = bundleContext.getBundles();
                 // push local bundles to the cluster
@@ -316,6 +317,15 @@ public class BundleSynchronizer extends BundleSupport implements Synchronizer {
                 Thread.currentThread().setContextClassLoader(originalClassLoader);
             }
         }
+    }
+
+    /**
+     * Return the context of the bundle that loaded this class, from which push() reads the local bundles.
+     *
+     * @return the bundle context.
+     */
+    protected BundleContext getOwnBundleContext() {
+        return ((BundleReference) getClass().getClassLoader()).getBundle().getBundleContext();
     }
 
     /**
