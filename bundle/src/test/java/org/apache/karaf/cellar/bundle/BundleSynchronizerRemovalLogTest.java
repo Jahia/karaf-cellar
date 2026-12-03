@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
@@ -63,15 +64,18 @@ public class BundleSynchronizerRemovalLogTest {
         }
     };
     private final Logger julLogger = Logger.getLogger(BundleSynchronizer.class.getName());
+    private Level previousLevel;
 
     private Map<String, BundleState> clusterBundles;
     private TestSynchronizer synchronizer;
 
     @Before
     public void setUp() throws Exception {
+        previousLevel = julLogger.getLevel();
+        julLogger.setLevel(Level.ALL);
         julLogger.addHandler(capture);
 
-        clusterBundles = new HashMap<>();
+        clusterBundles = new ConcurrentHashMap<>();
         ClusterManager clusterManager = createNiceMock(ClusterManager.class);
         expect(clusterManager.getMap(Constants.BUNDLE_MAP + Configurations.SEPARATOR + GROUP)).andStubReturn(clusterBundles);
         replay(clusterManager);
@@ -85,6 +89,7 @@ public class BundleSynchronizerRemovalLogTest {
     @After
     public void tearDown() {
         julLogger.removeHandler(capture);
+        julLogger.setLevel(previousLevel);
     }
 
     @Test
@@ -105,7 +110,9 @@ public class BundleSynchronizerRemovalLogTest {
 
     @Test
     public void GIVEN_a_local_bundle_with_no_entry_WHEN_pulling_THEN_the_bundle_is_uninstalled_with_a_warning() throws Exception {
-        clusterBundles.put("other/2.0.0", null);
+        BundleState library = new BundleState();
+        library.setLocation("mvn:org.example/library/2.0.0");
+        clusterBundles.put("library/2.0.0", library);
         Bundle bundle = createNiceMock(Bundle.class);
         Hashtable<String, String> headers = new Hashtable<>();
         headers.put(org.osgi.framework.Constants.BUNDLE_VERSION, "1.0.0");
