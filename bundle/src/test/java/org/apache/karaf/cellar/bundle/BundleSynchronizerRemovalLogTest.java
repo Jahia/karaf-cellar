@@ -124,7 +124,7 @@ public class BundleSynchronizerRemovalLogTest {
         assertTrue(warning, warning.contains(ID));
         assertTrue(warning, warning.contains(LOCATION));
         assertTrue(warning, warning.contains("cluster group " + GROUP));
-        assertTrue(warning, warning.contains("(1 entries in the cluster map)"));
+        assertTrue(warning, warning.contains("(cluster map size 1)"));
     }
 
     private String singleWarning() {

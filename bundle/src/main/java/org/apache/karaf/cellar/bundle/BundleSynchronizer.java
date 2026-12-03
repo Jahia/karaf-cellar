@@ -199,7 +199,7 @@ public class BundleSynchronizer extends BundleSupport implements Synchronizer {
                         if (!clusterBundles.containsKey(id) && isAllowed(group, Constants.CATEGORY, bundle.getLocation(), EventType.INBOUND)) {
                             // the bundle is not present on the cluster, so it has to be uninstalled locally
                             try {
-                                LOGGER.warn("CELLAR BUNDLE: uninstalling local bundle {} located {}, which is not present in cluster group {} ({} entries in the cluster map)", id, bundle.getLocation(), groupName, clusterEntries);
+                                LOGGER.warn("CELLAR BUNDLE: uninstalling local bundle {} located {}, which is not present in cluster group {} (cluster map size {})", id, bundle.getLocation(), groupName, clusterEntries);
                                 bundle.uninstall();
                             } catch (Exception e) {
                                 LOGGER.warn("Can't uninstall {}", id, e);
